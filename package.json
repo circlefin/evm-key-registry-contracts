@@ -1,0 +1,12 @@
+{
+  "name": "evm-key-registry-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "yarn@4.6.0",
+  "devDependencies": {
+    "solhint": "^6.2.1"
+  },
+  "scripts": {
+    "lint": "solhint 'src/**/*.sol' 'scripts/**/*.sol'"
+  }
+}

@@ -1,0 +1,29 @@
+# Compiler output
+/out/
+/cache/
+/broadcast/
+
+# Downloaded solc binaries
+soljson-*.js
+
+# OS files
+.DS_Store
+
+# IDE
+.idea/
+
+# Python
+__pycache__/
+
+# Node / Yarn
+/node_modules/
+/yarn.lock
+.pnp.*
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+
+# Environment
+.env
+.env.*
+!.env.example

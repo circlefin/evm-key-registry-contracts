@@ -1,0 +1,31 @@
+name: Supply Chain Security
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+# Reusable workflows are pinned to a full commit SHA.
+# Selects GitHub-hosted runners on circlefin and self-hosted runners elsewhere.
+# The shared jobs request id-token: write for harden-runner; a called workflow
+# cannot request more than the calling job grants, so each job grants it here.
+jobs:
+  scan:
+    if: github.event_name == 'pull_request'
+    uses: circlefin/circle-public-github-workflows/.github/workflows/pr-scan.yaml@cc865111c51a42f0381f9b80efd9b15bf1ef773d # master @ 2026-11-13
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    with:
+      runs-on: ${{ github.repository_owner == 'circlefin' && 'ubuntu-latest' || 'small' }}
+
+  release-sbom:
+    if: github.event_name == 'push'
+    uses: circlefin/circle-public-github-workflows/.github/workflows/attach-release-assets.yaml@cc865111c51a42f0381f9b80efd9b15bf1ef773d # master @ 2026-11-13
+    permissions:
+      contents: write
+      id-token: write
+    with:
+      runs-on: ${{ github.repository_owner == 'circlefin' && 'ubuntu-latest' || 'small' }}

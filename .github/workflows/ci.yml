@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ${{ github.repository_owner == 'circlefin' && 'ubuntu-latest' || 'small-dind' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install NPM dependencies
+        run: yarn install
+
+      - name: Run Linter
+        run: yarn run lint
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check scheme codes
+        run: make check-schemes
+
+      - name: Check copyright headers
+        run: make check-copyright
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
+
+      - name: Install Foundry dependencies
+        if: hashFiles('lib/forge-std/src/Test.sol') == ''
+        run: forge install --no-git "foundry-rs/forge-std@$(python3 -c 'import json; print(json.load(open("foundry.lock"))["lib/forge-std"]["rev"])')"
+
+      - name: Build
+        run: make build
+
+      - name: Test
+        run: make test
+
+      - name: Coverage
+        run: forge coverage
+
+  build_success_rollup:
+    runs-on: ${{ github.repository_owner == 'circlefin' && 'ubuntu-latest' || 'small-dind' }}
+    name: Build Success Rollup
+    if: ${{ always() }}
+    needs:
+      - lint-and-test
+    steps:
+      - run: |
+          [ "${{ needs.lint-and-test.result }}" = "success" ] || [ "${{ needs.lint-and-test.result }}" = "skipped" ]

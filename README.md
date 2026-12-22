@@ -1,6 +1,6 @@
 # evm-key-registry-contracts
 
-Minimal, immutable EVM smart contracts for post-quantum (PQ) key registration. The contracts in `src/` have been externally audited.
+Minimal, immutable EVM smart contracts for post-quantum (PQ) key registration, covering both direct onchain registration (`PQRegistry`) and relayed, non-EVM, or commit-and-reveal flows (`PQSignatureLog`). The contracts in `src/` have been externally audited.
 
 Neither contract defines a recovery process, holds or locks funds, or changes how wallets sign transactions. Neither contract checks the contents of submitted data, and neither verifies any signature itself, classical or post-quantum: `PQRegistry` relies on standard EVM `msg.sender` caller identity so an address can write only to its own record, while `PQSignatureLog` logs arbitrary non-empty bytes (within size limits) from any submitter without checking who signed them. A registration or entry is not proof of ownership or control of any address.
 
@@ -31,9 +31,12 @@ An immutable, non-upgradeable, append-only key registry that binds calling EVM a
 
 ### `PQSignatureLog` (`src/PQSignatureLog.sol`, `src/interfaces/IPQSignatureLog.sol`)
 
-An immutable, non-upgradeable, append-only companion log for anchoring arbitrary offchain `(signature, payload)` byte pairs (for offline, cold-wallet, relayed, and cross-ecosystem use cases) independently of `PQRegistry`. Whoever submits an entry pays the Arc transaction fee. Circle deploys `PQSignatureLog` on Arc only.
+An immutable, non-upgradeable, append-only companion log for anchoring arbitrary offchain `(signature, payload)` byte pairs, where `signature` can be a raw signature or a hash commitment (for offline, unused-EOA commit-and-reveal, relayed, and cross-ecosystem use cases), independently of `PQRegistry`. Whoever submits an entry pays the Arc transaction fee. Circle deploys `PQSignatureLog` on Arc only.
 
-- **Prefer `PQRegistry` whenever possible:** Any account that can call `PQRegistry.register()` directly on its home chain, including deployed smart contract accounts, should register there. Use `PQSignatureLog` only when that isn't possible (offline, cold-wallet, relayed, or cross-ecosystem flows), and account for its limits, including but not limited to:
+- **Choosing between `PQRegistry` and `PQSignatureLog`:**
+  - **Use `PQRegistry` when** an account can call `PQRegistry.register()` directly on its home chain, such as deployed smart contract accounts or EOAs whose classical public key is already exposed onchain (calling `register()` from a never-used EOA reveals its `secp256k1` public key).
+  - **Use `PQSignatureLog` when** direct registration on the home chain isn't possible (offline, relayed, or cross-ecosystem flows), or when an EOA's classical public key has never been exposed and you want to keep it hidden via commit-and-reveal (submit only a hash commitment from a separate account; see [EOA public key exposure and commit-and-reveal](#shared-operational-considerations)).
+- **`PQSignatureLog` limits:** When using `PQSignatureLog`, account for its limits, including but not limited to:
   - Smart contract signers must be checked with `isValidSignature` at the entry's mined block, never at latest state, since their signers can change after the entry is made.
   - Entries are stamped only with this chain's block number and timestamp, so an entry for an account on another chain maps to that account's home-chain state only approximately.
   - Signers should sign framed messages such as EIP-712 or EIP-191 rather than raw 32-byte digests, which many wallets disable or flag.

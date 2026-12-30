@@ -78,6 +78,7 @@ FAMILY: dict[str, int] = {
     "HSS": 0x0800000000000000,  # reserved, no codes yet
     "leanSPHINCS": 0x0900000000000000,  # reserved for finalized spec
     "leanSPHINCS rev 1": 0x0901000000000000,
+    "leanSPHINCS rev 2": 0x0902000000000000,
     "SHRINCS": 0x0A00000000000000,  # reserved for finalized spec
     "SHRINCS rev 1": 0x0A01000000000000,
 }
@@ -96,6 +97,7 @@ PARAMS: dict[str, dict[str, int]] = {
     "Falcon": {"512": 0x0001, "1024": 0x0002},
     "ECDSA": {"P-384": 0x0001, "P-521": 0x0002},
     "leanSPHINCS rev 1": {"default": 0x0001},
+    "leanSPHINCS rev 2": {"default": 0x0001},
     "SHRINCS rev 1": {"default": 0x0001},
 }
 
@@ -140,6 +142,7 @@ SCHEMES += [
     ("ECDSA-P521-SHA512", "ECDSA", "P-521", "SHA-512"),
     ("ECDSA-P521-KECCAK256", "ECDSA", "P-521", "Keccak-256"),
     ("leanSPHINCS rev 1", "leanSPHINCS rev 1", "default", "Keccak-256"),
+    ("leanSPHINCS rev 2", "leanSPHINCS rev 2", "default", "Keccak-256"),
     ("SHRINCS rev 1", "SHRINCS rev 1", "default", "SHA-256"),
 ]
 
@@ -214,6 +217,11 @@ PAYLOAD_ENCODINGS: dict[str, PayloadEncoding] = {
         36,
         r"`P (18 B) \|\| root (18 B)` (`N = 18`)",
         "`ethereum/lean-sphincs` at `28e21de`, `formal/Scheme/Spec.lean`",
+    ),
+    "leanSPHINCS rev 2": PayloadEncoding(
+        40,
+        r"`P (20 B) \|\| root (20 B)` (`N = 20`)",
+        "`ethereum/lean-sphincs` at `b8baf1b`, `formal/Scheme/Spec.lean`",
     ),
     "SHRINCS rev 1": PayloadEncoding(
         48,

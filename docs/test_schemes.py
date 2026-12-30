@@ -33,7 +33,7 @@ import schemes  # noqa: E402
 class SchemesTest(unittest.TestCase):
     def test_generate_count_format_and_uniqueness(self) -> None:
         rows = schemes.generate()
-        self.assertEqual(len(rows), 24)
+        self.assertEqual(len(rows), 25)
         seen_names = set()
         seen_codes = set()
         for name, family, param, hash_name, code in rows:
@@ -68,6 +68,7 @@ class SchemesTest(unittest.TestCase):
             "ECDSA-P384-SHA384": "0x0000000000000000000000000000000000000000040000000000000000010002",
             "ECDSA-P521-KECCAK256": "0x0000000000000000000000000000000000000000040000000000000000020009",
             "leanSPHINCS rev 1": "0x0000000000000000000000000000000000000000090100000000000000010009",
+            "leanSPHINCS rev 2": "0x0000000000000000000000000000000000000000090200000000000000010009",
             "SHRINCS rev 1": "0x00000000000000000000000000000000000000000a0100000000000000010001",
         }
         for name, code in expected_samples.items():
@@ -193,8 +194,8 @@ class SchemesTest(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             rc = schemes.check(rows)
         self.assertEqual(rc, 0)
-        self.assertIn("OK: 24 predefined codes + SCHEME_UNSPECIFIED", out.getvalue())
-        self.assertIn("15 payload encoding rows", out.getvalue())
+        self.assertIn("OK: 25 predefined codes + SCHEME_UNSPECIFIED", out.getvalue())
+        self.assertIn("16 payload encoding rows", out.getvalue())
 
     def test_check_catches_column_drift_missing_unspecified_and_header_issues(self) -> None:
         rows = schemes.generate()

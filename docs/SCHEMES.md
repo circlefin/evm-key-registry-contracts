@@ -45,6 +45,7 @@ Only the codes listed below have assigned meanings in the predefined namespace. 
 | ECDSA-P521-SHA512 | ECDSA | P-521 | SHA-512 | `0x0000000000000000000000000000000000000000040000000000000000020003` |
 | ECDSA-P521-KECCAK256 | ECDSA | P-521 | Keccak-256 | `0x0000000000000000000000000000000000000000040000000000000000020009` |
 | leanSPHINCS rev 1 | leanSPHINCS rev 1 | default | Keccak-256 | `0x0000000000000000000000000000000000000000090100000000000000010009` |
+| leanSPHINCS rev 2 | leanSPHINCS rev 2 | default | Keccak-256 | `0x0000000000000000000000000000000000000000090200000000000000010009` |
 | SHRINCS rev 1 | SHRINCS rev 1 | default | SHA-256 | `0x00000000000000000000000000000000000000000a0100000000000000010001` |
 
 - `leanSPHINCS` and `SHRINCS` are draft candidates. The unsuffixed family IDs (`leanSPHINCS` `0x0900000000000000`, `SHRINCS` `0x0a00000000000000`) are reserved for the final version of each scheme; no predefined code is assigned for them until the specifications are released, and any future codes will be distinct from the `rev N` codes. `rev 1` refers to the pinned drafts under [Specification references](#specification-references).
@@ -75,6 +76,7 @@ Each predefined code's canonical wire encoding and defining specification (`Sour
 | ECDSA-P384-SHA384, ECDSA-P384-KECCAK256 | 97 | Uncompressed SEC 1 point `0x04 \|\| x (48 B) \|\| y (48 B)` on `secp384r1` (big-endian) | SEC 1 v2.0, Section 2.3.3 |
 | ECDSA-P521-SHA512, ECDSA-P521-KECCAK256 | 133 | Uncompressed SEC 1 point `0x04 \|\| x (66 B) \|\| y (66 B)` on `secp521r1` (big-endian, zero-left-padded coordinates) | SEC 1 v2.0, Section 2.3.3 |
 | leanSPHINCS rev 1 | 36 | `P (18 B) \|\| root (18 B)` (`N = 18`) | `ethereum/lean-sphincs` at `28e21de`, `formal/Scheme/Spec.lean` |
+| leanSPHINCS rev 2 | 40 | `P (20 B) \|\| root (20 B)` (`N = 20`) | `ethereum/lean-sphincs` at `b8baf1b`, `formal/Scheme/Spec.lean` |
 | SHRINCS rev 1 | 48 | `pk_seed (16 B) \|\| sl_root (16 B) \|\| sf_root (16 B)` | `SHRINCS/shrincs-bip` at `4a01ad5`, `SHRINCS.md` |
 
 ## Specification references
@@ -89,5 +91,6 @@ Each predefined code's canonical wire encoding and defining specification (`Sour
 ### Pinned draft candidates
 
 - **`leanSPHINCS rev 1`**: [`ethereum/lean-sphincs`](https://github.com/ethereum/lean-sphincs/blob/28e21de4740a7028094fc8ceb29faa6fbd8fcdd3/formal/Scheme/Spec.lean) at commit `28e21de4740a7028094fc8ceb29faa6fbd8fcdd3` (`formal/Scheme/Spec.lean`; 36-byte public key `P || root`). This candidate is distinct from the earlier EIP-8141 `leanEthereum/leanVM` variant (32-byte public key).
+- **`leanSPHINCS rev 2`**: [`ethereum/lean-sphincs`](https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/formal/Scheme/Spec.lean) at commit `b8baf1bfaf5037632236cad4cb3479dfc36985fb` (PR #90, `formal/Scheme/Spec.lean`; 40-byte public key `P || root` with `N = 20`, FORS `17×10`).
 - **`SHRINCS rev 1`**: [`SHRINCS/shrincs-bip`](https://github.com/SHRINCS/shrincs-bip/blob/4a01ad55578d83931ffa4b29f6a8931691725a12/SHRINCS.md) (`SHRINCS.md`, BIP draft v0.2.0) at commit `4a01ad55578d83931ffa4b29f6a8931691725a12` (48-byte public key `pk_seed || sl_root || sf_root`).
 - **`ETHFalcon`**: [EIP-8052](https://github.com/ethereum/EIPs/blob/87b0660973602098b162971af93022020755b398/EIPS/eip-8052.md) (draft; `EIPS/eip-8052.md`) at commit `87b0660973602098b162971af93022020755b398`. Keys are standard Falcon-512 keys; only the message signing/verification differs.
